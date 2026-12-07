@@ -75,6 +75,35 @@ If supplied, `--profile` must point to a different file from `--output`, includi
 when paths use relative components or symlinks. Conflicting paths are rejected
 before model loading or output creation.
 
+## Training-session visual evidence (first product extension)
+
+Export timestamped evidence for a training review, such as whether a phone was
+detected in at least two consecutive indexed second records:
+
+```bash
+python scripts/session_evidence.py --results results.jsonl.gz --video train-00000-of-01357.parquet:0 --object "cell phone" --min-consecutive-seconds 2
+```
+
+Use `--output artifacts/session-evidence.json` to save to a fresh JSON file;
+otherwise the report is printed to stdout. Both plain JSONL and gzip results are
+supported. This command uses Python's standard library and existing results,
+with no model loading, GPU work, downloads, or account access.
+
+The report merges adjacent matching bins into intervals with an inclusive
+`start_second` and exclusive `end_second_exclusive`. The criterion is `observed`
+when an interval meets the minimum; otherwise it is `not_observed` in the supplied
+records, or `inconclusive` if a terminal video error prevents a negative finding.
+Completed positive evidence is retained when a later decode error occurs, and
+the report discloses that indexing is partial. Missing videos and invalid selected
+records (including gaps, duplicates, and records after an error) are rejected.
+
+These are indexed object-presence bins, not exact visibility durations; the final
+bin may be partial. Absence of an error record does not prove complete source-video
+coverage. Object presence does not establish who used an object, what was said,
+or whether a task was performed correctly. This is a first building block for
+the proposed Alethia practical-training coach: transcript/rubric assessment,
+playback, and avatar integration are future work.
+
 ## Validation and measurements
 
 GitHub Actions runs the CPU test suite and checks the Colab notebook on pushes,
